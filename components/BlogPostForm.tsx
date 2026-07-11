@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { BlogPost } from '@/lib/firestore';
 import TagInput from './TagInput';
 import ImageUpload from './ImageUpload';
-import RichEditor from './RichEditor';
+import WysiwygEditor from './WysiwygEditor';
 
 interface Props {
   initial?: Partial<BlogPost>;
@@ -106,19 +106,17 @@ export default function BlogPostForm({ initial = {}, onSave, saving }: Props) {
           <ImageUpload
             value={form.coverImage}
             onChange={url => set('coverImage', url)}
-            folder="blog/covers"
+            label="Cover Image"
           />
         </div>
 
         {/* Content */}
         <div className="form-group form-full">
           <label className="form-label">Content *</label>
-          <RichEditor
-            value={form.content}
+          <WysiwygEditor
+            content={form.content}
             onChange={html => set('content', html)}
             placeholder="Write your blog post..."
-            minHeight={400}
-            folder="blog/images"
           />
         </div>
 
@@ -177,7 +175,7 @@ export default function BlogPostForm({ initial = {}, onSave, saving }: Props) {
           <ImageUpload
             value={form.authorImage ?? ''}
             onChange={url => set('authorImage', url)}
-            folder="blog/authors"
+            label="Author Image"
           />
         </div>
 

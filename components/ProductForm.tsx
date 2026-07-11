@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { Product } from '@/lib/firestore';
 import TagInput from './TagInput';
-import ImageUpload, { MultiImageUpload } from './ImageUpload';
-import RichEditor from './RichEditor';
+import ImageUpload from './ImageUpload';
+import WysiwygEditor from './WysiwygEditor';
 
 interface Props {
   initial?: Partial<Product>;
@@ -22,30 +22,21 @@ const EMPTY: Omit<Product, 'id'> = {
 
 export default function ProductForm({ initial = {}, onSave, saving }: Props) {
   const [form, setForm] = useState<Omit<Product, 'id'>>({ ...EMPTY, ...initial });
+  const [extraImages, setExtraImages] = useState<string[]>(
+    (initial.images ?? []).slice(1)
+  );
 
   const set = (key: keyof typeof form, val: unknown) =>
     setForm(f => ({ ...f, [key]: val }));
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onSave(form);
+    const mainImage = form.images[0] ?? '';
+    const allImages = [mainImage, ...extraImages].filter(Boolean);
+    await onSave({ ...form, images: allImages });
   };
 
-  // Main image is first in the images array
   const mainImage = form.images[0] ?? '';
-  const galleryImages = form.images.slice(1);
-
-  const handleMainImageChange = (url: string) => {
-    if (url) {
-      set('images', [url, ...galleryImages]);
-    } else {
-      set('images', galleryImages);
-    }
-  };
-
-  const handleGalleryChange = (urls: string[]) => {
-    set('images', mainImage ? [mainImage, ...urls] : urls);
-  };
 
   return (
     <form onSubmit={handleSubmit}>
@@ -92,43 +83,55 @@ export default function ProductForm({ initial = {}, onSave, saving }: Props) {
           <input className="adm-input" type="number" min={0} value={form.reviews} onChange={e => set('reviews', Number(e.target.value))} />
         </div>
 
-        {/* Description */}
+        {/* Short Description */}
         <div className="form-group form-full">
           <label className="form-label">Short Description *</label>
           <textarea className="adm-input" required rows={3} value={form.description} onChange={e => set('description', e.target.value)} placeholder="Product description..." />
         </div>
 
-        {/* Long Description (Rich Editor) */}
+        {/* Long Description — TipTap WYSIWYG, images upload to Cloudinary */}
         <div className="form-group form-full">
           <label className="form-label">Long Description (Rich Content)</label>
-          <RichEditor
-            value={form.longDescription ?? ''}
+          <WysiwygEditor
+            content={form.longDescription ?? ''}
             onChange={html => set('longDescription', html)}
             placeholder="Detailed product description with formatting..."
-            minHeight={200}
-            folder="products/content"
           />
         </div>
 
-        {/* Main Image */}
+        {/* Main Image — Cloudinary */}
         <div className="form-group form-full">
-          <label className="form-label">Main Product Image</label>
           <ImageUpload
             value={mainImage}
-            onChange={handleMainImageChange}
-            folder="products"
+            onChange={url => set('images', url ? [url, ...extraImages] : extraImages)}
+            label="Main Product Image *"
           />
         </div>
 
-        {/* Gallery */}
+        {/* Gallery Images — up to 8 additional */}
         <div className="form-group form-full">
           <label className="form-label">Gallery Images (up to 8)</label>
-          <MultiImageUpload
-            values={galleryImages}
-            onChange={handleGalleryChange}
-            folder="products/gallery"
-            max={8}
-          />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 12, marginTop: 8 }}>
+            {extraImages.map((img, i) => (
+              <ImageUpload
+                key={i}
+                value={img}
+                onChange={url => {
+                  const updated = [...extraImages];
+                  if (url) { updated[i] = url; } else { updated.splice(i, 1); }
+                  setExtraImages(updated);
+                }}
+                label={`Gallery ${i + 2}`}
+              />
+            ))}
+            {extraImages.length < 7 && (
+              <ImageUpload
+                value=""
+                onChange={url => { if (url) setExtraImages(prev => [...prev, url]); }}
+                label="+ Add Gallery Image"
+              />
+            )}
+          </div>
         </div>
 
         {/* Sizes */}
@@ -160,8 +163,8 @@ export default function ProductForm({ initial = {}, onSave, saving }: Props) {
           <label className="form-label">Flags</label>
           <div style={{ display: 'flex', gap: 24, marginTop: 4 }}>
             {[
-              { key: 'inStock',      label: 'In Stock' },
-              { key: 'isNew',        label: 'New Arrival' },
+              { key: 'inStock', label: 'In Stock' },
+              { key: 'isNew', label: 'New Arrival' },
               { key: 'isBestSeller', label: 'Best Seller' },
             ].map(flag => (
               <label key={flag.key} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13, color: 'var(--fg2)' }}>

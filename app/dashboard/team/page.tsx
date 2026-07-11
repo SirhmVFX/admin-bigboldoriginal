@@ -229,7 +229,7 @@ export default function TeamPage() {
                 </div>
                 <div className="form-group form-full">
                   <label className="form-label">Photo</label>
-                  <ImageUpload value={form.image} onChange={url => set('image', url)} folder="team" />
+                  <ImageUpload value={form.image} onChange={url => set('image', url)} label="Photo" />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Display Order</label>

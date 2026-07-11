@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { heroApi, HeroContent } from '@/lib/firestore';
 import { useToast } from '@/components/Toast';
 import TagInput from '@/components/TagInput';
+import ImageUpload from '@/components/ImageUpload';
 
 const DEFAULT: Omit<HeroContent, 'id'> = {
   tagline: 'EST. 2023 — NIGERIA',
@@ -75,14 +76,12 @@ export default function HeroPage() {
             </div>
 
             <div className="form-group form-full">
-              <label className="form-label">Background Image URL</label>
-              <input className="adm-input" value={form.backgroundImage} onChange={e => set('backgroundImage', e.target.value)} placeholder="https://..." />
-              {form.backgroundImage && (
-                <div style={{ marginTop: 8, position: 'relative', height: 120, overflow: 'hidden', borderRadius: 4 }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={form.backgroundImage} alt="preview" style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.6 }} />
-                </div>
-              )}
+              <label className="form-label">Background Image</label>
+              <ImageUpload
+                value={form.backgroundImage}
+                onChange={url => set('backgroundImage', url)}
+                label="Hero Background Image"
+              />
             </div>
 
             <div className="form-group">
