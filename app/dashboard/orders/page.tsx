@@ -270,6 +270,46 @@ export default function OrdersPage() {
               </div>
             )}
 
+            <div style={{ background: 'var(--bg3)', borderRadius: 4, padding: '12px 14px', marginBottom: 12 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 8 }}>Payment</div>
+              <div style={{ fontSize: 13, color: 'var(--fg2)', lineHeight: 1.7 }}>
+                Method: {selected.paymentMethod ?? '—'}<br />
+                Status: {selected.paymentStatus ?? '—'}<br />
+                Ref: {selected.paymentRef ?? '—'}
+              </div>
+            </div>
+
+            <div style={{ marginBottom: 16 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 8 }}>Tracking</div>
+              <input
+                className="adm-input"
+                placeholder="Tracking number"
+                defaultValue={selected.trackingNumber ?? ''}
+                key={`tn-${selected.id}`}
+                onBlur={async e => {
+                  if (!selected.id) return;
+                  const trackingNumber = e.target.value.trim();
+                  await ordersApi.update(selected.id, { trackingNumber });
+                  setSelected({ ...selected, trackingNumber });
+                  toast('Tracking number saved', 'success');
+                }}
+              />
+              <input
+                className="adm-input"
+                placeholder="Tracking URL (optional)"
+                defaultValue={selected.trackingUrl ?? ''}
+                key={`tu-${selected.id}`}
+                style={{ marginTop: 8 }}
+                onBlur={async e => {
+                  if (!selected.id) return;
+                  const trackingUrl = e.target.value.trim();
+                  await ordersApi.update(selected.id, { trackingUrl });
+                  setSelected({ ...selected, trackingUrl });
+                  toast('Tracking URL saved', 'success');
+                }}
+              />
+            </div>
+
             <button className="btn btn-danger btn-sm" onClick={() => setDeleteTarget(selected)}>
               Delete Order
             </button>

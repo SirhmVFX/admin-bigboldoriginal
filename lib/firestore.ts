@@ -61,13 +61,30 @@ export interface HeroContent {
 
 export interface AboutContent {
   id?: string;
+  heroTag: string;
+  heroTitle: string;
+  heroImage: string;
   missionTitle: string;
   missionBody1: string;
   missionBody2: string;
+  missionImage: string;
+  foundedYear: string;
   quote: string;
   values: { num: string; title: string; desc: string }[];
   processSteps: { step: string; title: string; desc: string }[];
+  galleryImages: string[];
+  ctaTitle: string;
+  ctaSubtitle: string;
+  ctaButton: string;
   updatedAt?: Timestamp;
+}
+
+export interface CurrencyRate {
+  code: string;
+  symbol: string;
+  name: string;
+  rateToNgn: number;
+  enabled: boolean;
 }
 
 export interface SiteSettings {
@@ -75,13 +92,88 @@ export interface SiteSettings {
   siteName: string;
   tagline: string;
   email: string;
+  phone?: string;
+  location: string;
+  hours: string;
   instagram: string;
   twitter: string;
   tiktok: string;
+  instagramUrl: string;
+  twitterUrl: string;
+  tiktokUrl: string;
   promoBarText: string;
   freeShippingThreshold: number;
   shippingCost: number;
+  shippingDays: string;
   returnDays: number;
+  footerBlurb: string;
+  footerCopyright: string;
+  currencies: CurrencyRate[];
+  defaultCurrency: string;
+  paystackPublicKey: string;
+  stripePublicKey: string;
+  newsletterTitle: string;
+  newsletterBody: string;
+  sizeGuide: string;
+  privacyContent: string;
+  termsContent: string;
+  updatedAt?: Timestamp;
+}
+
+export interface HomepageContent {
+  id?: string;
+  tickerText: string;
+  stats: { label: string; target: number; suffix: string }[];
+  whyTitle: string;
+  whyItems: { num: string; title: string; desc: string; sub: string }[];
+  editorialImage: string;
+  editorialTag: string;
+  editorialTitle: string;
+  editorialItalic: string;
+  editorialCta: string;
+  promoNewImage: string;
+  promoNewTag: string;
+  promoNewTitle: string;
+  promoNewCta: string;
+  promoNewHref: string;
+  promoSaleTag: string;
+  promoSaleTitle: string;
+  promoSaleCta: string;
+  promoSaleHref: string;
+  promoShippingLabel: string;
+  promoShippingTitle: string;
+  promoCodeLabel: string;
+  promoCode: string;
+  promoCodeSub: string;
+  aboutTag: string;
+  aboutTitle: string;
+  aboutTitleAccent: string;
+  aboutBody: string;
+  aboutImage: string;
+  aboutCta: string;
+  rewardsTag: string;
+  rewardsTitle: string;
+  rewardsSubtitle: string;
+  rewardsFooter: string;
+  rewardsCta: string;
+  rewards: {
+    tier: string;
+    range: string;
+    discount: string;
+    label: string;
+    desc: string;
+    badge: string;
+  }[];
+  instagramHandle: string;
+  instagramTitle: string;
+  instagramImages: string[];
+  ctaTag: string;
+  ctaTitle: string;
+  ctaButton: string;
+  featuredTag: string;
+  featuredTitle: string;
+  newArrivalsTag: string;
+  newArrivalsTitle: string;
   updatedAt?: Timestamp;
 }
 
@@ -194,6 +286,11 @@ export const settingsApi = {
   save: (data: Omit<SiteSettings, 'id'>) => upsertSingleton('content', 'settings', data),
 };
 
+export const homepageApi = {
+  get: () => getOne<HomepageContent>('content', 'homepage'),
+  save: (data: Omit<HomepageContent, 'id'>) => upsertSingleton('content', 'homepage', data),
+};
+
 // ── Promo Codes ────────────────────────────────────────────────────────────
 
 export const promoCodesApi = {
@@ -273,6 +370,12 @@ export interface Order {
     country: string;
   };
   notes?: string;
+  paymentMethod?: 'paystack' | 'stripe';
+  paymentStatus?: 'pending' | 'paid' | 'failed';
+  paymentRef?: string;
+  currency?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
 }
@@ -378,3 +481,23 @@ export const adminsApi = {
 export async function seedFromStatic(products: Omit<Product, 'id'>[]) {
   await productsApi.bulkCreate(products);
 }
+
+// ── Contact Messages ────────────────────────────────────────────────────────
+
+export interface ContactMessage {
+  id?: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  read: boolean;
+  createdAt?: Timestamp;
+}
+
+export const contactMessagesApi = {
+  getAll: () => getAll<ContactMessage>('contactMessages'),
+  markRead: async (id: string) => {
+    await updateDoc(doc(db, 'contactMessages', id), { read: true });
+  },
+  delete: (id: string) => remove('contactMessages', id),
+};

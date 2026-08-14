@@ -19,8 +19,10 @@ const SEGMENT_MAP: Record<string, string> = {
   team:         'team',
   newsletter:   'newsletter',
   hero:         'content',
+  homepage:     'content',
   about:        'content',
   settings:     'settings',
+  seed:         'settings',
   'promo-codes':'promos',
   admins:       'admins',
 };

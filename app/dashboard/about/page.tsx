@@ -3,33 +3,17 @@
 import { useEffect, useState } from 'react';
 import { aboutApi, AboutContent } from '@/lib/firestore';
 import { useToast } from '@/components/Toast';
+import ImageUpload from '@/components/ImageUpload';
+import { seedAbout } from '@/lib/seed-data';
 
-const DEFAULT: Omit<AboutContent, 'id'> = {
-  missionTitle: 'WHEN A WEIRD SKETCH TURNED INTO STUNNING MERCH.',
-  missionBody1: 'BIGBOLD ORIGINAL was founded in 2023 with a single, unapologetic belief: that confidence doesn\'t need to be loud to be felt. It started with a sketch — a weird, imperfect doodle that somehow captured everything we wanted to say.',
-  missionBody2: 'That sketch became a tee. That tee became a movement. Today, BIGBOLD is worn by those who understand that the quietest voice in the room is often the most powerful.',
-  quote: 'In a world full of noise, sometimes the quietest voice is the loudest.',
-  values: [
-    { num: '01', title: 'Confidence', desc: 'We design for those who don\'t need validation. Every piece is built to make you feel powerful without trying.' },
-    { num: '02', title: 'Simplicity',  desc: 'Sophistication doesn\'t require complexity. We strip away the noise and let quality speak for itself.' },
-    { num: '03', title: 'Authenticity', desc: 'Made in Nigeria, for the world. We celebrate our roots and wear them with pride in every stitch.' },
-    { num: '04', title: 'Quality',     desc: 'We refuse to compromise. Every fabric, every print, every detail is held to the highest standard.' },
-  ],
-  processSteps: [
-    { step: '01', title: 'Concept', desc: 'Every piece starts as an idea — a feeling, a word, a sketch on paper.' },
-    { step: '02', title: 'Design',  desc: 'We refine until it\'s perfect. No shortcuts, no compromises.' },
-    { step: '03', title: 'Source',  desc: 'Premium fabrics, locally and globally sourced for maximum quality.' },
-    { step: '04', title: 'Produce', desc: 'Made in Nigeria with care, precision, and pride.' },
-    { step: '05', title: 'Deliver', desc: 'Packaged with intention and delivered to your door.' },
-  ],
-};
+const DEFAULT: Omit<AboutContent, 'id'> = seedAbout;
 
 export default function AboutPage() {
   const toast = useToast();
   const [form, setForm] = useState<Omit<AboutContent, 'id'>>(DEFAULT);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [tab, setTab] = useState<'mission' | 'values' | 'process'>('mission');
+  const [tab, setTab] = useState<'hero' | 'mission' | 'values' | 'process' | 'gallery'>('hero');
 
   useEffect(() => {
     aboutApi.get().then(data => {
@@ -69,9 +53,11 @@ export default function AboutPage() {
   if (loading) return <div style={{ padding: 40, color: 'var(--muted)' }}>Loading...</div>;
 
   const TABS = [
+    { key: 'hero', label: 'Hero & CTA' },
     { key: 'mission', label: 'Mission & Quote' },
     { key: 'values',  label: 'Values' },
     { key: 'process', label: 'Process Steps' },
+    { key: 'gallery', label: 'Gallery' },
   ] as const;
 
   return (
@@ -95,6 +81,32 @@ export default function AboutPage() {
 
       <div className="card" style={{ padding: 28 }}>
         <form onSubmit={handleSave}>
+          {tab === 'hero' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div className="form-group">
+                <label className="form-label">Hero tag</label>
+                <input className="adm-input" value={form.heroTag} onChange={e => setForm(f => ({ ...f, heroTag: e.target.value }))} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Hero title (use line breaks)</label>
+                <textarea className="adm-input" rows={3} value={form.heroTitle} onChange={e => setForm(f => ({ ...f, heroTitle: e.target.value }))} />
+              </div>
+              <ImageUpload value={form.heroImage} onChange={url => setForm(f => ({ ...f, heroImage: url }))} label="Hero background" />
+              <div className="form-group">
+                <label className="form-label">CTA title</label>
+                <input className="adm-input" value={form.ctaTitle} onChange={e => setForm(f => ({ ...f, ctaTitle: e.target.value }))} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">CTA subtitle</label>
+                <input className="adm-input" value={form.ctaSubtitle} onChange={e => setForm(f => ({ ...f, ctaSubtitle: e.target.value }))} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">CTA button</label>
+                <input className="adm-input" value={form.ctaButton} onChange={e => setForm(f => ({ ...f, ctaButton: e.target.value }))} />
+              </div>
+            </div>
+          )}
+
           {tab === 'mission' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div className="form-group">
@@ -112,6 +124,11 @@ export default function AboutPage() {
               <div className="form-group">
                 <label className="form-label">Brand Quote</label>
                 <textarea className="adm-input" rows={2} value={form.quote} onChange={e => setForm(f => ({ ...f, quote: e.target.value }))} />
+              </div>
+              <ImageUpload value={form.missionImage} onChange={url => setForm(f => ({ ...f, missionImage: url }))} label="Mission image" />
+              <div className="form-group">
+                <label className="form-label">Founded year</label>
+                <input className="adm-input" value={form.foundedYear} onChange={e => setForm(f => ({ ...f, foundedYear: e.target.value }))} />
               </div>
             </div>
           )}
@@ -152,6 +169,18 @@ export default function AboutPage() {
                     </div>
                   </div>
                 </div>
+              ))}
+            </div>
+          )}
+
+          {tab === 'gallery' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {(form.galleryImages ?? []).map((url, i) => (
+                <ImageUpload key={i} value={url} onChange={next => {
+                  const imgs = [...(form.galleryImages ?? [])];
+                  imgs[i] = next;
+                  setForm(f => ({ ...f, galleryImages: imgs }));
+                }} label={`Gallery image ${i + 1}`} />
               ))}
             </div>
           )}
